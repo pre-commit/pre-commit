@@ -271,6 +271,25 @@ repos:
     assert cfg.read_text() == expected
 
 
+def test_migrate_config_aliased_stages(tmp_path):
+    src = '''\
+default_stages: &stages [commit, push]
+repos:
+-   repo: local
+    hooks:
+    -   id: example
+        name: example
+        entry: example
+        language: system
+        stages: *stages
+'''
+    expected = src.replace('[commit, push]', '[pre-commit, pre-push]')
+    cfg = tmp_path.joinpath('cfg.yaml')
+    cfg.write_text(src)
+    assert migrate_config(str(cfg)) == 0
+    assert cfg.read_text() == expected
+
+
 def test_migrate_config_invalid_yaml(tmpdir):
     contents = '['
     cfg = tmpdir.join(C.CONFIG_FILE)

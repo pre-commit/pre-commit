@@ -94,9 +94,12 @@ def _migrate_composed(contents: str) -> str:
         SequenceItem(),
     )
     hook_stages_match = match(tree, hook_stages_matcher)
+    stage_nodes: dict[int, ScalarNode] = {}
     for node in itertools.chain(default_stages_match, hook_stages_match):
         if node.value in {'commit', 'push', 'merge-commit'}:
-            rewrites.append((node, _fix_stage))
+            # an anchor and its aliases are the same node, rewrite it once
+            stage_nodes[node.start_mark.index] = node
+    rewrites.extend((node, _fix_stage) for node in stage_nodes.values())
 
     rewrites.sort(reverse=True, key=lambda nf: nf[0].start_mark.index)
 
