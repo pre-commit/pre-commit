@@ -13,6 +13,7 @@ from pre_commit.envcontext import envcontext
 from pre_commit.envcontext import PatchesT
 from pre_commit.envcontext import UNSET
 from pre_commit.envcontext import Var
+from pre_commit.git import no_git_env
 from pre_commit.parse_shebang import find_executable
 from pre_commit.prefix import Prefix
 from pre_commit.util import CalledProcessError
@@ -225,4 +226,7 @@ def install_environment(
 
     cmd_output_b(*venv_cmd, cwd='/')
     with in_env(prefix, version):
-        lang_base.setup_cmd(prefix, install_cmd)
+        # `pip install` of a git+ additional_dependency shells out to
+        # `git clone`, which must not inherit the caller's GIT_DIR /
+        # GIT_INDEX_FILE (same leak fixed for node in #3774)
+        lang_base.setup_cmd(prefix, install_cmd, env=no_git_env())

@@ -11,6 +11,7 @@ from pre_commit.envcontext import envcontext
 from pre_commit.languages import python
 from pre_commit.prefix import Prefix
 from pre_commit.store import _make_local_repo
+from pre_commit.util import cmd_output
 from pre_commit.util import cmd_output_b
 from pre_commit.util import make_executable
 from pre_commit.util import win_exe
@@ -344,6 +345,49 @@ def test_simple_python_hook_default_version(tmp_path):
             return_value=C.DEFAULT,
     ):
         test_simple_python_hook(tmp_path)
+
+
+def test_python_hook_install_does_not_write_callers_index(tmp_path):
+    # git sets GIT_DIR / GIT_INDEX_FILE to absolute paths when running hooks
+    # in a submodule, `pip install` of a git+ additional_dependency must
+    # not inherit them (same leak fixed for node in #3774)
+    _make_hello_hello(tmp_path)
+
+    pkg_repo = tmp_path.joinpath('pkgrepo')
+    pkg_repo.joinpath('mypkg').mkdir(parents=True)
+    pkg_repo.joinpath('pyproject.toml').write_text(
+        '[build-system]\n'
+        'requires = ["setuptools"]\n'
+        'build-backend = "setuptools.build_meta"\n'
+        '[project]\n'
+        'name = "mypkg"\n'
+        'version = "0.1"\n',
+    )
+    pkg_repo.joinpath('mypkg', '__init__.py').write_text('X = 1\n')
+    cmd_output_b('git', 'init', pkg_repo)
+    cmd_output_b('git', '-C', str(pkg_repo), 'add', '-A')
+    cmd_output_b(
+        'git', '-C', str(pkg_repo), '-c', 'user.email=t@t.t',
+        '-c', 'user.name=t', 'commit', '-qm', 'init',
+    )
+
+    user_repo = tmp_path.joinpath('user')
+    cmd_output_b('git', 'init', user_repo)
+    user_repo.joinpath('f').touch()
+    cmd_output_b('git', 'add', 'f', cwd=user_repo)
+
+    git_dir = user_repo.joinpath('.git')
+    with envcontext((
+            ('GIT_DIR', str(git_dir)),
+            ('GIT_INDEX_FILE', str(git_dir.joinpath('index'))),
+    )):
+        ret = run_language(
+            tmp_path, python, 'socks', [os.devnull],
+            deps=(f'git+file://{pkg_repo}',),
+        )
+    assert ret == (0, f'[{os.devnull!r}]\nhello hello\n'.encode())
+
+    assert cmd_output('git', 'ls-files', cwd=user_repo)[1] == 'f\n'
 
 
 def test_python_hook_weird_setup_cfg(tmp_path):
