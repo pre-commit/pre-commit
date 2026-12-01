@@ -119,6 +119,13 @@ def test_norm_version_of_default_is_sys_executable():
     assert python.norm_version('default') is None
 
 
+def test_get_env_patch_overrides_pip_user():
+    env = {'PIP_USER': '1'}
+    with envcontext(python.get_env_patch('/venv'), _env=env):
+        assert env['PIP_USER'] == '0'
+    assert env['PIP_USER'] == '1'
+
+
 @pytest.mark.parametrize('v', ('python3.9', 'python3', 'python'))
 def test_sys_executable_matches(v):
     with mock.patch.object(sys, 'version_info', (3, 9, 10)):
