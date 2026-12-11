@@ -13,5 +13,5 @@ fi
 
 curl --silent --location --output /tmp/dart.zip "$URL"
 
-unzip -q -d /tmp /tmp/dart.zip
+python -m zipfile --extract /tmp/dart.zip /tmp
 rm /tmp/dart.zip
