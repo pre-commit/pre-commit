@@ -13,5 +13,5 @@ fi
 
 curl --silent --location --output /tmp/dart.zip "$URL"
 
-unzip -q -d /tmp /tmp/dart.zip
+7z x /tmp/dart.zip -o/tmp
 rm /tmp/dart.zip
