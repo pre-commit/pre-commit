@@ -7,7 +7,7 @@ if [ "$OSTYPE" = cygwin ]; then
     TARGET='/tmp/coursier/cs.zip'
 
     unpack() {
-        unzip "$TARGET" -d /tmp/coursier
+        7z x "$TARGET" -o/tmp/coursier
         mv /tmp/coursier/cs-*.exe /tmp/coursier/cs.exe
         cygpath -w /tmp/coursier >> "$GITHUB_PATH"
     }
