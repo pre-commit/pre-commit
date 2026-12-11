@@ -59,10 +59,11 @@ def _unstaged_changes_cleared(patch_dir: str) -> Generator[None]:
         # There weren't any staged files so we don't need to do anything
         # special
         yield
-    elif retcode == 1 and not diff_stdout.strip():
+    elif retcode == 1 and not diff_stdout.strip():  # pragma: no cover
         # due to behaviour (probably a bug?) in git with crlf endings and
         # autocrlf set to either `true` or `input` sometimes git will refuse
         # to show a crlf-only diff to us :(
+        # update: apparently fixed in git 2.98.0rc1 -- c180157a5119b348
         yield
     elif retcode == 1 and diff_stdout.strip():
         patch_filename = f'patch{int(time.time())}-{os.getpid()}'
