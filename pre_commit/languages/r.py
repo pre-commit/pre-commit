@@ -124,6 +124,11 @@ def get_env_patch(venv: str) -> PatchesT:
     return (
         ('R_PROFILE_USER', os.path.join(venv, 'activate.R')),
         ('RENV_PROJECT', UNSET),
+        ('RENV_PROFILE', UNSET),
+        ('RENV_PATHS_RENV', UNSET),
+        ('RENV_PATHS_LIBRARY', UNSET),
+        ('RENV_PATHS_LIBRARY_ROOT', UNSET),
+        ('RENV_PATHS_LOCKFILE', UNSET),
     )
 
 
@@ -184,7 +189,7 @@ def _cmd_from_hook(
     _entry_validate(cmd)
 
     cmd_part = _prefix_if_file_entry(cmd, prefix, is_local=is_local)
-    return (cmd[0], *_RENV_ACTIVATED_OPTS, *cmd_part, *args)
+    return (_rscript_exec(), *_RENV_ACTIVATED_OPTS, *cmd_part, *args)
 
 
 def install_environment(
@@ -208,6 +213,7 @@ def install_environment(
         source("renv/activate.R")
         renv::restore()
         activate_statement <- paste0(
+          'options(renv.config.autoloader.enabled = TRUE); ',
           'suppressWarnings({{',
           'old <- setwd("', getwd(), '"); ',
           'source("renv/activate.R"); ',
