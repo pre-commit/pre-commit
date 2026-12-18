@@ -208,7 +208,8 @@ def install_environment(
         prefix_dir <- {prefix.prefix_dir!r}
         options(
             repos = c(CRAN = "https://cran.rstudio.com"),
-            renv.consent = TRUE
+            renv.consent = TRUE,
+            renv.config.autoloader.enabled = TRUE
         )
         source("renv/activate.R")
         renv::restore()
