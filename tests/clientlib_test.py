@@ -536,6 +536,19 @@ def test_minimum_pre_commit_version_passing():
     cfgv.validate(cfg, CONFIG_SCHEMA)
 
 
+@pytest.mark.parametrize('version', ('v1.0', '1.0-alpha', '', '1..0'))
+def test_minimum_pre_commit_version_invalid(version):
+    cfg = {'repos': [], 'minimum_pre_commit_version': version}
+    with pytest.raises(cfgv.ValidationError) as excinfo:
+        cfgv.validate(cfg, CONFIG_SCHEMA)
+    assert str(excinfo.value) == (
+        f'\n'
+        f'==> At Config()\n'
+        f'==> At key: minimum_pre_commit_version\n'
+        f'=====> expected a version number such as 1.2.3 but got {version!r}'
+    )
+
+
 @pytest.mark.parametrize('schema', (CONFIG_SCHEMA, CONFIG_REPO_DICT))
 def test_warn_additional(schema):
     allowed_keys = {item.key for item in schema.items if hasattr(item, 'key')}

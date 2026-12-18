@@ -53,7 +53,13 @@ def parse_version(s: str) -> tuple[int, ...]:
 
 
 def check_min_version(version: str) -> None:
-    if parse_version(version) > parse_version(C.VERSION):
+    try:
+        parsed = parse_version(version)
+    except ValueError:
+        raise cfgv.ValidationError(
+            f'expected a version number such as 1.2.3 but got {version!r}',
+        )
+    if parsed > parse_version(C.VERSION):
         raise cfgv.ValidationError(
             f'pre-commit version {version} is required but version '
             f'{C.VERSION} is installed.  '
