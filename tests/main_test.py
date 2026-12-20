@@ -77,6 +77,19 @@ def test_adjust_args_and_chdir_non_relative_config(in_git_dir):
         assert args.config == C.CONFIG_FILE
 
 
+def test_adjust_args_and_chdir_relpath_value_error(in_git_dir):
+    args = _args(
+        command='run',
+        config=str(in_git_dir.join('cfg.yaml').ensure()),
+        files=['f1', 'f2'],
+    )
+    with mock.patch.object(os.path, 'relpath', side_effect=ValueError):
+        main._adjust_args_and_chdir(args)
+
+    assert os.path.isabs(args.config)
+    assert all(os.path.isabs(filename) for filename in args.files)
+
+
 def test_adjust_args_try_repo_repo_relative(in_git_dir):
     with in_git_dir.join('foo').ensure_dir().as_cwd():
         args = _args(command='try-repo', repo='../foo', files=[])
