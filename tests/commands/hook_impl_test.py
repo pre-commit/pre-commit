@@ -19,6 +19,12 @@ from testing.fixtures import write_config
 from testing.util import git_commit
 
 
+@pytest.mark.parametrize('oid_length', (40, 64))
+def test_is_zero_oid(oid_length):
+    assert hook_impl._is_zero_oid('0' * oid_length)
+    assert not hook_impl._is_zero_oid('0' * (oid_length - 1) + '1')
+
+
 def test_validate_config_file_exists(tmpdir):
     cfg = tmpdir.join(C.CONFIG_FILE).ensure()
     hook_impl._validate_config(0, cfg, True)
