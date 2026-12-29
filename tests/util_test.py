@@ -37,6 +37,17 @@ def test_CalledProcessError_str_nooutput():
     )
 
 
+def test_CalledProcessError_str_non_utf8():
+    error = CalledProcessError(1, ('exe',), b'error: \xa0\xe1', b'')
+    assert str(error) == (
+        "command: ('exe',)\n"
+        'return code: 1\n'
+        'stdout:\n'
+        '    error: \\xa0\\xe1\n'
+        'stderr: (none)'
+    )
+
+
 def test_clean_on_failure_noop(in_tmpdir):
     with clean_path_on_failure('foo'):
         pass
