@@ -75,7 +75,7 @@ class CalledProcessError(RuntimeError):
         ))
 
     def __str__(self) -> str:
-        return self.__bytes__().decode()
+        return self.__bytes__().decode(errors='backslashreplace')
 
 
 def _setdefault_kwargs(kwargs: dict[str, Any]) -> None:
