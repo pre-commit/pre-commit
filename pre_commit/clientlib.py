@@ -53,6 +53,12 @@ def parse_version(s: str) -> tuple[int, ...]:
 
 
 def check_min_version(version: str) -> None:
+    if not re.fullmatch(r'[0-9]+(\.[0-9]+)*', version):
+        raise cfgv.ValidationError(
+            f'Invalid version {version!r}: '
+            f'expected a version such as \'1.2.3\'.',
+        )
+
     if parse_version(version) > parse_version(C.VERSION):
         raise cfgv.ValidationError(
             f'pre-commit version {version} is required but version '

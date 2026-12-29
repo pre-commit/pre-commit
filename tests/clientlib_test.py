@@ -531,6 +531,16 @@ def test_minimum_pre_commit_version_failing_before_other_error():
     )
 
 
+@pytest.mark.parametrize(
+    'version', ('v1', '1.2rc1', '1..2', '', '-1', '1.2 '),
+)
+def test_minimum_pre_commit_version_invalid(version):
+    cfg = {'repos': [], 'minimum_pre_commit_version': version}
+    with pytest.raises(cfgv.ValidationError) as excinfo:
+        cfgv.validate(cfg, CONFIG_SCHEMA)
+    assert f'Invalid version {version!r}' in str(excinfo.value)
+
+
 def test_minimum_pre_commit_version_passing():
     cfg = {'repos': [], 'minimum_pre_commit_version': '0'}
     cfgv.validate(cfg, CONFIG_SCHEMA)
