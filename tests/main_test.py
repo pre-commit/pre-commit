@@ -58,6 +58,28 @@ def test_adjust_args_and_chdir_relative_commit_msg(in_git_dir):
         assert args.commit_msg_filename == os.path.join('foo', 't.txt')
 
 
+def test_relpath_falls_back_when_drives_differ():
+    with mock.patch.object(os.path, 'relpath', side_effect=ValueError('drive')):
+        assert main._relpath('C:/home/cfg.yaml') == 'C:/home/cfg.yaml'
+
+
+def test_adjust_args_and_chdir_config_on_another_drive(in_git_dir):
+    """A config that cannot be made relative is left absolute (Windows drives)."""
+    cfg = str(in_git_dir.join('cfg.yaml').ensure())
+    real_relpath = os.path.relpath
+
+    def relpath(path, start=None):
+        if path == cfg:
+            raise ValueError("path is on mount 'C:', start on mount 'D:'")
+        return real_relpath(path) if start is None else real_relpath(path, start)
+
+    with mock.patch.object(os.path, 'relpath', relpath):
+        args = _args(config=cfg)
+        main._adjust_args_and_chdir(args)
+
+    assert args.config == cfg
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='windows feature')
 def test_install_on_subst(in_git_dir, store):  # pragma: posix no cover
     assert not os.path.exists('Z:')

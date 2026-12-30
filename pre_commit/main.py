@@ -172,6 +172,19 @@ def _add_run_options(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _relpath(path: str) -> str:
+    """Make a path relative to the repository root, when that is possible.
+
+    On Windows ``os.path.relpath`` raises ``ValueError`` when the path is on a
+    different drive than the working directory, for example a config in
+    ``%USERPROFILE%`` and a repository on ``D:``. Keep the absolute path then.
+    """
+    try:
+        return os.path.relpath(path)
+    except ValueError:
+        return path
+
+
 def _adjust_args_and_chdir(args: argparse.Namespace) -> None:
     # `--config` was specified relative to the non-root working directory
     if os.path.exists(args.config):
@@ -188,15 +201,13 @@ def _adjust_args_and_chdir(args: argparse.Namespace) -> None:
     toplevel = git.get_root()
     os.chdir(toplevel)
 
-    args.config = os.path.relpath(args.config)
+    args.config = _relpath(args.config)
     if args.command in {'run', 'try-repo'}:
-        args.files = [os.path.relpath(filename) for filename in args.files]
+        args.files = [_relpath(filename) for filename in args.files]
         if args.commit_msg_filename is not None:
-            args.commit_msg_filename = os.path.relpath(
-                args.commit_msg_filename,
-            )
+            args.commit_msg_filename = _relpath(args.commit_msg_filename)
     if args.command == 'try-repo' and os.path.exists(args.repo):
-        args.repo = os.path.relpath(args.repo)
+        args.repo = _relpath(args.repo)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
