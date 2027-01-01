@@ -1,3 +1,7 @@
+## Next
+
+- Add `deno` as a system language for Deno-based hooks.
+
 4.7.0 - 2026-10-12
 ==================
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pre_commit.lang_base import Language
 from pre_commit.languages import conda
+from pre_commit.languages import deno
 from pre_commit.languages import coursier
 from pre_commit.languages import dart
 from pre_commit.languages import docker
@@ -26,6 +27,7 @@ from pre_commit.languages import unsupported_script
 
 languages: dict[str, Language] = {
     'conda': conda,
+    'deno': deno,
     'coursier': coursier,
     'dart': dart,
     'docker': docker,
