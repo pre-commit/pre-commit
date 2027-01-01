@@ -67,19 +67,6 @@ def in_env(prefix: Prefix, version: str) -> Generator[None]:
         yield
 
 
-def _add_dependencies(
-        prefix: Prefix,
-        additional_dependencies: set[str],
-) -> None:
-    crates = []
-    for dep in additional_dependencies:
-        name, _, spec = dep.partition(':')
-        crate = f'{name}@{spec or "*"}'
-        crates.append(crate)
-
-    lang_base.setup_cmd(prefix, ('cargo', 'add', *crates))
-
-
 def install_rust_with_toolchain(toolchain: str, envdir: str) -> None:
     with tempfile.TemporaryDirectory() as rustup_dir:
         with envcontext((('CARGO_HOME', envdir), ('RUSTUP_HOME', rustup_dir))):
@@ -117,25 +104,14 @@ def install_environment(
 ) -> None:
     envdir = lang_base.environment_dir(prefix, ENVIRONMENT_DIR, version)
 
-    # There are two cases where we might want to specify more dependencies:
-    # as dependencies for the library being built, and as binary packages
-    # to be `cargo install`'d.
+    # Additional dependencies are installed as binary crates with `cargo install`,
+    # allowing crate features and versions to work without mutating Cargo.toml.
     #
-    # Unlike e.g. Python, if we just `cargo install` a library, it won't be
-    # used for compilation. And if we add a crate providing a binary to the
-    # `Cargo.toml`, the binary won't be built.
-    #
-    # Because of this, we allow specifying "cli" dependencies by prefixing
-    # with 'cli:'.
-    cli_deps = {
-        dep for dep in additional_dependencies if dep.startswith('cli:')
-    }
-    lib_deps = set(additional_dependencies) - cli_deps
-
+    # The `cli:` prefix remains accepted for compatibility with existing configs.
     packages_to_install: set[tuple[str, ...]] = {('--path', '.')}
-    for cli_dep in cli_deps:
-        cli_dep = cli_dep.removeprefix('cli:')
-        package, _, crate_version = cli_dep.partition(':')
+    for dependency in additional_dependencies:
+        dependency = dependency.removeprefix('cli:')
+        package, _, crate_version = dependency.partition(':')
         if crate_version != '':
             packages_to_install.add((package, '--version', crate_version))
         else:
@@ -150,8 +126,6 @@ def install_environment(
             tmpdir = ctx.enter_context(tempfile.TemporaryDirectory())
             ctx.enter_context(envcontext((('RUSTUP_HOME', tmpdir),)))
 
-        if len(lib_deps) > 0:
-            _add_dependencies(prefix, lib_deps)
 
         for args in packages_to_install:
             cmd_output_b(

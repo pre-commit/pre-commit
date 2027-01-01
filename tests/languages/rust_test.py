@@ -102,7 +102,7 @@ def test_rust_cli_additional_dependencies(tmp_path, dep):
     assert ret == (0, b'echo "$hi"\n')
 
 
-def test_run_lib_additional_dependencies(tmp_path):
+def test_run_additional_dependencies(tmp_path):
     _make_hello_world(tmp_path)
 
     deps = ('shellharden:4.2.0', 'git-version')
@@ -111,5 +111,4 @@ def test_run_lib_additional_dependencies(tmp_path):
 
     bin_dir = tmp_path.joinpath('rustenv-system', 'bin')
     assert bin_dir.is_dir()
-    assert not bin_dir.joinpath('shellharden').exists()
-    assert not bin_dir.joinpath('shellharden.exe').exists()
+    assert bin_dir.joinpath('shellharden').exists() or bin_dir.joinpath('shellharden.exe').exists()
