@@ -49,6 +49,7 @@ def install_environment(
         prefix,
         (
             'cabal', 'install',
+            '--store-dir', os.path.join(envdir, 'store'),
             '--install-method', 'copy',
             '--installdir', bindir,
             *pkgs,
