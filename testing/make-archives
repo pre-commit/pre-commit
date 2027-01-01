@@ -17,7 +17,7 @@ from collections.abc import Sequence
 
 REPOS = (
     ('rbenv', 'https://github.com/rbenv/rbenv', '10e96bfc'),
-    ('ruby-build', 'https://github.com/rbenv/ruby-build', '447468b1'),
+    ('ruby-build', 'https://github.com/rbenv/ruby-build', 'e41314c3'),
     (
         'ruby-download',
         'https://github.com/garnieretienne/rvm-download',
